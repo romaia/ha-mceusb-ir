@@ -25,7 +25,7 @@ try:
     import usb.core
     import usb.util
 except ImportError as exc:  # pragma: no cover - exercised only without pyusb
-    raise ImportError("pyusb is required (pip install pyusb)") from exc
+    raise ImportError("pyusb is required (run 'uv sync')") from exc
 
 log = logging.getLogger(__name__)
 

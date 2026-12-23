@@ -28,43 +28,61 @@ entities: alternating signed microseconds, **positive = carrier on (pulse)**,
 - `tests/test_mceusb.py` — unit tests for the parser, packetizer and helpers.
 - `tests/test_device_fake.py` — integration tests of `MCEUSB` (open, init,
   detach/reattach, RX, TX) against a fake libusb device.
-- `requirements.txt` — `pyusb`.
+- `pyproject.toml` / `uv.lock` — project metadata and pinned dependencies,
+  managed by [uv](https://docs.astral.sh/uv/).
 
 ## Setup
 
+Dependencies are managed with `uv` (`pyusb` is the only one). This creates
+`.venv` from the lock file:
+
 ```sh
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
+uv sync
 ```
 
-`libusb-1.0.so.0` must be installed (it already is on this machine, and on
-HAOS the add-on image would install it).
+`libusb-1.0.so.0` must be installed on the system (it already is on this
+machine, and on HAOS the add-on image would install it).
 
 ## Quick start
 
-The device node here is currently root-only (`crw-rw-r-- root root`) and the
-USB interface is claimed by the `mceusb` kernel driver, so run with `sudo`.
-The tool detects the kernel driver, detaches it for the duration of the run,
-and tries to reattach it on exit.
+Run the script with `uv run`:
 
 ```sh
 # 1. Initialise, query capabilities, no IR sent
-sudo .venv/bin/python ir_poc.py info
+uv run ir_poc.py info
 
 # 2. Point a remote at the dongle and press a button
 #    (saves JSON with timings + modulation; default carrier 38000)
-sudo .venv/bin/python ir_poc.py record button.json
+uv run ir_poc.py record button.json
 
 # 3. Replay it (e.g. at a TV/AC/receiver)
-sudo .venv/bin/python ir_poc.py replay button.json
+uv run ir_poc.py replay button.json
 
 # Useful variations
-sudo .venv/bin/python ir_poc.py record rc6-button.json --carrier 36000
-sudo .venv/bin/python ir_poc.py replay rc6-button.json --repeat 2 --interval-ms 40
-sudo .venv/bin/python ir_poc.py replay button.json --carrier 36000   # override carrier
-sudo .venv/bin/python ir_poc.py replay button.json --tx-mask 0x06    # override SETIRTXPORTS
-sudo .venv/bin/python ir_poc.py sniff                                # keep listening
+uv run ir_poc.py record rc6-button.json --carrier 36000
+uv run ir_poc.py replay rc6-button.json --repeat 2 --interval-ms 40
+uv run ir_poc.py replay button.json --carrier 36000   # override carrier
+uv run ir_poc.py replay button.json --tx-mask 0x06    # override SETIRTXPORTS
+uv run ir_poc.py sniff                                # keep listening
 ```
+
+**On this machine**, the device node is currently root-only
+(`crw-rw-r-- root root`) and the USB interface is claimed by the `mceusb`
+kernel driver, so the USB access needs root. Run the same script inside uv's
+environment via the uv-managed `.venv`:
+
+```sh
+sudo .venv/bin/python ir_poc.py info
+sudo .venv/bin/python ir_poc.py record button.json
+sudo .venv/bin/python ir_poc.py replay button.json
+```
+
+(If your `sudo` setup can find `uv` and the project environment is already
+synced, `sudo uv run --no-sync ir_poc.py ...` works too — `sudo` usually
+resets `PATH`, which is why the direct `.venv` path is shown here.)
+
+The tool detects the kernel driver, detaches it for the duration of the run,
+and tries to reattach it on exit.
 
 Add `-v` for driver logs and `--debug` to see raw USB packets and parsed
 protocol events.
@@ -141,7 +159,7 @@ needed to detach it.
 ## Tests
 
 ```sh
-.venv/bin/python -m unittest discover -s tests -v
+uv run python -m unittest discover -s tests -v
 ```
 
 All 26 offline tests pass: the parser/codec suite covers stream parsing

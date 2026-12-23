@@ -5,11 +5,11 @@
 The transceiver is driven entirely from userspace via libusb; the kernel mceusb
 driver does not need to be loaded (and is temporarily detached if present).
 
-Usage:
-    python ir_poc.py info
-    python ir_poc.py record button.json
-    python ir_poc.py replay button.json
-    python ir_poc.py sniff
+Usage (with uv):
+    uv run ir_poc.py info
+    uv run ir_poc.py record button.json
+    uv run ir_poc.py replay button.json
+    uv run ir_poc.py sniff
 """
 
 from __future__ import annotations

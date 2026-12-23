@@ -1,0 +1,12 @@
+[project]
+name = "srm5100-ir-poc"
+version = "0.1.0"
+description = "Userspace IR capture/replay PoC for the Philips SRM5100 eHome transceiver"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "pyusb>=1.2",
+]
+
+[tool.uv]
+package = false
