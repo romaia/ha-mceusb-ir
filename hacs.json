@@ -1,0 +1,5 @@
+{
+  "name": "MCEUSB IR Receiver (SRM5100)",
+  "render_readme": true,
+  "homeassistant": "2026.7.0"
+}

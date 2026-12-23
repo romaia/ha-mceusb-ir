@@ -1,0 +1,30 @@
+{
+  "config": {
+    "flow_title": "MCEUSB IR Receiver ({name})",
+    "step": {
+      "confirm": {
+        "title": "Set up MCEUSB IR Receiver?",
+        "description": "Add the Philips SRM5100 / eHome USB infrared receiver ({name}) as an infrared receiver and IR signal event entity. Make sure no kernel driver or add-on is using the dongle."
+      }
+    },
+    "abort": {
+      "already_configured": "The MCEUSB IR receiver is already configured.",
+      "single_instance_allowed": "Only one MCEUSB IR receiver can be configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "MCEUSB IR Receiver options",
+        "data": {
+          "min_timings": "Minimum timings per frame",
+          "idle_gap_ms": "Frame-end silence (ms)"
+        },
+        "data_description": {
+          "min_timings": "Frames with fewer alternating pulse/space timings are treated as glitches and ignored.",
+          "idle_gap_ms": "Silence after which an incomplete frame is considered finished."
+        }
+      }
+    }
+  }
+}

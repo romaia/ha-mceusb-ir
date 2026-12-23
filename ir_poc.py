@@ -81,9 +81,22 @@ def cmd_record(args: argparse.Namespace) -> int:
 
         note(f"Listening for an IR signal (timeout {args.timeout:g}s); point a remote and press a button...")
         started = time.monotonic()
-        frame = dev.wait_for_frame(args.timeout)
+        deadline = started + args.timeout
+        frame = None
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                break
+            candidate = dev.wait_for_frame(remaining)
+            if candidate is None:
+                break
+            if len(candidate.timings) < args.min_timings:
+                note(f"Ignoring short glitch frame ({len(candidate.timings)} timings)")
+                continue
+            frame = candidate
+            break
         if frame is None:
-            note("No IR signal received before timeout.")
+            note("No valid IR signal received before timeout.")
             return 1
         elapsed_ms = (time.monotonic() - started) * 1000.0
         payload = frame.to_dict(modulation=args.carrier)
@@ -222,6 +235,12 @@ def build_parser() -> argparse.ArgumentParser:
         type=float,
         default=150.0,
         help="treat a quiet period longer than this as end of frame (default: 150)",
+    )
+    p_rec.add_argument(
+        "--min-timings",
+        type=int,
+        default=8,
+        help="ignore frames with fewer alternating timings as glitches (default: 8)",
     )
     p_rec.set_defaults(func=cmd_record)
 
