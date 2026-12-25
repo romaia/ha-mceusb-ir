@@ -4,9 +4,11 @@ A **userspace driver** for the Philips SRM5100 eHome infrared dongle
 (`0471:060d`, reported as `SF+ Dongle(e.d)`) plus:
 
 - **`custom_components/mceusb_ir/`** — a Home Assistant custom integration
-  (HACS-compatible), exposing the dongle as a native MQTT-free infrared
-  receiver and a generic IR signal event entity
+  (Marketplace / HACS-compatible), exposing the dongle as a native MQTT-free
+  infrared receiver and a generic IR signal event entity
 - **`ir_poc.py`** — a CLI for capture/replay/sniff experiments
+
+Repository: <https://github.com/romaia/ha-mceusb-ir>
 
 Everything talks to the USB device directly through libusb/pyusb — **no kernel
 driver is required** (the Linux `mceusb` module can be absent, as on Home
@@ -32,21 +34,23 @@ works at the protocol level but cannot make this receiver emit IR.
 
 ## Repository layout
 
-- `custom_components/mceusb_ir/` — canonical HACS custom integration:
+- `custom_components/mceusb_ir/` — canonical custom integration:
   - `manifest.json` — domain `mceusb_ir`, USB matcher `0471:060D`,
-    `requirements: ["pyusb==1.3.1"]`
+    `requirements: ["pyusb==1.3.1"]`, Marketplace metadata
   - `__init__.py` — config-entry setup/unload, hub lifecycle, options reload
   - `config_flow.py` — USB discovery + manual add + options flow
   - `hub.py` — pure-Python background reader thread, retry/availability,
     frame fan-out (no HA imports, unit-testable)
   - `infrared.py` — native `InfraredReceiverEntity`
   - `event.py` — `EventEntity` firing `signal` events with timings attributes
-  - `entity.py`, `const.py`, `translations/en.json`
+  - `entity.py`, `const.py`, `translations/en.json`, `brand/icon*.png`
   - `mceusb.py` — canonical userspace driver
-- `hacs.json` — HACS metadata (integration category; custom repository ready)
+- `hacs.json` — Marketplace / HACS metadata
+- `.github/workflows/validate.yml` — hassfest + Marketplace (hacs/action) checks
+- `LICENSE` — GPL-2.0
 - `mceusb.py` — root compatibility shim that loads the canonical driver by path
 - `ir_poc.py` — CLI (`info`, `record`, `replay`, `sniff`)
-- `tests/` — 31 tests:
+- `tests/` — 32 tests:
   - `test_mceusb.py` — parser/packetizer/helpers
   - `test_device_fake.py` — `MCEUSB` lifecycle against a fake libusb device
   - `test_hub.py` — hub listener fan-out, availability, retry, unsubscribe
@@ -75,23 +79,22 @@ integration subscribes to it (e.g. built-in LG Infrared with an LG TV remote,
 or HAIR). The `IR signal` event entity fires for every valid frame regardless,
 so remotes for unknown protocols still appear immediately.
 
-### Install via HACS (distribution)
+### Install from the Marketplace / HACS
 
-The repository is laid out as a HACS custom repository:
-
-1. Push this repository to GitHub (with a release/tag, e.g. `v0.1.0`) so HACS
-   can track versions.
-2. In HACS: **⋯ → Custom repositories**, URL = your repo, category
-   **Integration**, Add.
-3. Download **MCEUSB IR Receiver (SRM5100)**, restart Home Assistant.
-4. **Settings → Devices & services**: the dongle is USB-discovered
+1. On Home Assistant **2026.11+** open **Settings → Marketplace** and add the
+   repository from its link (`https://github.com/romaia/ha-mceusb-ir`) — or
+   find it in the catalog once accepted. On HA 2026.10 or older (HACS):
+   **HACS → ⋯ → Custom repositories**, URL above, category **Integration**.
+   With HACS on old versions or manual download, use release `v0.1.0`.
+2. Install **MCEUSB IR Receiver (SRM5100)** and restart Home Assistant.
+3. **Settings → Devices & services**: the dongle is USB-discovered
    (`0471:060D`); click **Configure/Add** on the discovered MCEUSB IR Receiver
    (or **Add integration** → MCEUSB IR Receiver) and confirm.
 
 `hacs.json` sets `homeassistant: "2026.7.0"` (minimum for native infrared
 entities).
 
-### Install manually (if HACS is not installed yet)
+### Install manually (no Marketplace / HACS)
 
 Copy `custom_components/mceusb_ir` into `/config/custom_components/` on
 HAOS/Supervised, restart Core, then add/confirm the integration as above.
@@ -150,11 +153,11 @@ Kaseikyo/Panasonic 37 kHz.
 uv run python -m unittest discover -s tests -v
 ```
 
-31 tests pass: parser/packetizer (split reads, merged pulses, interleaved
+32 tests pass: parser/packetizer (split reads, merged pulses, interleaved
 commands, 30-sample packets, 128-byte writes, carrier math, kernel TX-mask
 default), fake-USB driver lifecycle (open, init, detach/reattach, RX, TX), and
 hub behaviour (frame filtering/fan-out, availability changes, retry after
-errors, unsubscribe, safe stop).
+errors, unsubscribe, safe stop, bounded event attributes).
 
 ## Status
 
@@ -162,9 +165,10 @@ errors, unsubscribe, safe stop).
   Daikin-style remotes.
 - Hardware transmit: **not functional on this dongle** (0 TX ports, no IR
   output on phone camera). TX code remains for real eHome transceivers.
-- Home Assistant integration: created, unit tests pass, files deployed to
-  HAOS `/config/custom_components/mceusb_ir`; Core restarted and the custom
-  integration is loaded (pending final in-UI confirmation/live capture test).
+- Home Assistant integration: live-tested on HAOS (native `infrared.*`
+  receiver + `event.*` IR signal entity); repo prepared for Marketplace
+  catalog submission (manifest metadata, brand icon, LICENSE, hassfest +
+  hacs/action workflows).
 
-License: GPL-2.0-or-later (protocol logic derived from the Linux kernel
-`mceusb` driver).
+License: GPL-2.0-or-later (see [`LICENSE`](LICENSE); protocol logic derived
+from the Linux kernel `mceusb` driver).

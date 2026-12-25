@@ -1,10 +1,14 @@
 {
   "domain": "mceusb_ir",
   "name": "MCEUSB IR Receiver",
-  "codeowners": [],
+  "categories": ["buttons_remotes"],
+  "codeowners": ["@romaia"],
   "config_flow": true,
+  "connectivity": ["infrared"],
+  "documentation": "https://github.com/romaia/ha-mceusb-ir#readme",
   "integration_type": "device",
   "iot_class": "local_push",
+  "issue_tracker": "https://github.com/romaia/ha-mceusb-ir/issues",
   "requirements": ["pyusb==1.3.1"],
   "usb": [
     {
