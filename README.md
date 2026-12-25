@@ -1,5 +1,8 @@
 # Philips SRM5100 userspace IR driver, PoC CLI and Home Assistant integration
 
+> [!WARNING]
+> **This project is entirely vibecoded.** It was produced end-to-end by an AI coding agent from prompts and reverse-engineered protocol notes, without a conventional human code review. Treat it as experimental: read the code, test it in your own setup, and use it at your own risk. It comes with no warranty; see [`LICENSE`](LICENSE).
+
 A **userspace driver** for the Philips SRM5100 eHome infrared dongle
 (`0471:060d`, reported as `SF+ Dongle(e.d)`) plus:
 
